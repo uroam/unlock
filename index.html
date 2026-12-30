@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121c29">
+<title>01.01　기록 대조</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f3e9;--mut:#bbc8d7;--line:#49566a;--accent:#ffc586;--t:#9dd8c2}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 87% 1%,#293954,transparent 55%),#101925;margin:0;min-height:100dvh;font:16px/1.62 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
+main{max-width:590px;margin:auto;padding:max(env(safe-area-inset-top),22px) clamp(15px,4vw,26px) 44px}
+header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:9px}
+header,footer{color:var(--mut);border-bottom:1px solid var(--line);font:12px/1.6 'DejaVu Sans Mono','Noto Sans CJK KR',monospace;letter-spacing:.06em;padding-bottom:12px}
+footer{border:0;border-top:1px solid var(--line);padding:14px 0;margin-top:32px;letter-spacing:0}
+h1,h2,p{margin:0 0 11px}h1,h2,.letter{font-family:'AppleMyungjo','Batang','Noto Serif CJK KR',serif;font-weight:600;line-height:1.42;letter-spacing:-.045em}h1{font-size:clamp(25px,6vw,35px)}h2{font-size:21px}p{color:var(--mut);font-size:15px}
+b,.hi{color:var(--accent)}.ey{font:700 12px/1.7 'DejaVu Sans Mono','Noto Sans CJK KR',monospace;color:var(--accent);margin:22px 0 6px;letter-spacing:.1em}
+button,a,input,select{font:inherit;min-height:46px;border:1px solid var(--line);background:#243349;color:var(--ink);border-radius:7px;text-decoration:none;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--accent)}
+button:disabled{opacity:.52;cursor:default}button:active:not(:disabled){transform:translateY(1px)}
+a,.full{display:block;width:100%;text-align:center;margin:10px 0}
+.strong{background:#f9cc95;color:#1b2331;border:0;font-weight:700}
+.small{font-size:13px;color:var(--mut)}.simple{background:none;border:0;color:var(--mut);font-size:14px;padding:6px 3px;min-height:40px}
+.bar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 8px}
+.tab{font-size:14px;padding:9px 3px;border-radius:7px}button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#322e30;box-shadow:inset 0 -3px var(--accent)}
+.tape{display:flex;align-items:center;text-align:left;gap:13px;margin:7px 0;width:100%;line-height:1.45;font-size:15px;background:#1d2b3c;padding:11px 10px}
+.tape i{font:12px 'DejaVu Sans Mono','Noto Sans CJK KR',monospace;color:var(--t);min-width:20px}.tape span{flex:1}.tape em{font:20px 'DejaVu Sans Mono','Noto Sans CJK KR',monospace;color:var(--accent)}
+.sel{background:#283648;border:1px solid #8e8074}.sel i{color:var(--accent)}
+.miss{border:1px dashed var(--line);text-align:center;font-size:13px;color:var(--mut);padding:11px;margin:8px 0;border-radius:6px}
+.tit{font-size:13px;letter-spacing:.06em;color:var(--t);margin:12px 0 4px}
+.paper{background:repeating-linear-gradient(0deg,#f9f4e9,#f9f4e9 3px,#f4efe4 4px);color:#172332;padding:21px 18px;border-radius:2px;margin:16px 0 22px;box-shadow:0 12px 24px #0003}
+.paper p{color:#304154}.paper b{color:#963315}.line{border-top:1px dashed #978777;margin:14px 0}.letter{font-size:22px;line-height:1.7}
+.number{display:block;color:var(--accent);font:34px 'DejaVu Sans Mono','Noto Sans CJK KR',monospace;letter-spacing:.24em;padding:.3em 0 .3em .24em;margin:18px auto;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:370px;margin:auto}.pad button{min-height:55px;font:21px 'DejaVu Sans Mono','Noto Sans CJK KR',monospace}.pad .sm{font:15px 'Noto Sans CJK KR',sans-serif}
+#msg{font-size:15px;color:#ffcd9b;padding:6px 0;line-height:1.5}
+label{display:block;font-size:15px;margin:12px 0;color:var(--mut)}select{width:100%;margin-top:5px;background:#1c2b3f;color:white}
+.wave{display:flex;align-items:center;gap:3px;height:30px;width:81px}.wave i{display:block;width:2px;background:var(--t)}
+details{margin:15px 0;color:var(--mut);font-size:14px}summary{cursor:pointer}strong{color:white}
+</style></head>
+<body><main><header><span>01.01　 /　기록 대조</span><div class="wave" aria-hidden="true"></div></header>
+<div id="view"></div><footer><span>신년의 밤　·　게임용 기록</span><span>입력 내용 전송 없음</span></footer>
+</main>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),view=$('view'),intro=(k,t,p='')=>'<div class="ey">'+k+'</div><h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':'');
+document.querySelector('.wave').innerHTML=[4,9,12,6,21,15,6,4,8,24,17,12,4,7,12,5].map(v=>'<i style="height:'+v+'px"></i>').join('');
+const tapes=['연필로 제목을 두 번 쓰고 붙인 건 스티커.','카드는 그대로 두세요. 그분은 위층에서 주무세요.','담요를 덮어 드렸어요. 옆에 놓인 건 종이컵.','스티커를 세고 있어요. 그분이 아래층에서 기획안을 읽고 계세요.','기획안을 적으려고 빌린 건 연필.','종이컵을 치워 주세요. 젖으면 안 되는 건 카드.'];
+let reels,focusYear,code;
+function put(t){view.innerHTML=t;window.scrollTo(0,0)}
+function msg(s){$('msg').textContent=s}
+function renderTape(){
+ let a=reels[focusYear], avail=tapes.map((v,i)=>i).filter(i=>!reels.flat().includes(i)), both=reels.flat().length===6;
+ function clip(i,k,remove){return '<button class="tape '+(remove?'sel':'')+'" data-i="'+i+'" onclick="tap('+i+','+remove+')"><i>'+(remove?'0'+(k+1):'P'+(i+1))+'</i><span>'+tapes[i]+'</span><em aria-label="'+(remove?'빼기':'넣기')+'">'+(remove?'−':'+')+'</em></button>'}
+ view.innerHTML=intro('01　/　02시 16분　·　전사본','같은 분을 찾으시나요?','연도를 선택한 뒤, 아래 문장을 순서대로 세 개씩 넣으세요. 누르면 뺄 수도 있습니다.')+
+ '<div class="bar">'+reels.map((r,j)=>'<button class="tab" aria-pressed="'+(j===focusYear)+'" onclick="focusYear='+j+';renderTape()">'+(2026+j)+'년　'+r.length+' / 3</button>').join('')+'</div>'+
+ a.map((i,k)=>clip(i,k,true)).join('')+(a.length<3?'<div class="miss">'+(2026+focusYear)+'년　·　'+(a.length+1)+'번째 문장 대기 중</div>':'')+
+ (both?'<button class="strong full" onclick="restore()">두 기록 대조하기</button>':'')+
+ '<div id="msg" role="status"></div>'+(avail.length?'<div class="tit">미분류 문장　/　'+avail.length+'개</div>':'')+avail.map(i=>clip(i,i,false)).join('')+
+ '<div class="row"><button class="simple" onclick="boot()">비우고 다시 조립</button><span class="small">문장을 눌러 이동</span></div><details><summary>연결이 막혔을 때</summary>첫 물건은 B 표지와 C 종이에 있습니다. 담요로 시작한 문장의 끝은 종이컵입니다. 다른 문장도 마지막 물건을 이어 보세요.</details>';
+ if(a.length===3&&!both)msg('다른 연도 탭을 눌러 남은 문장을 놓으세요.');
+}
+function tap(i,remove){
+ let a=reels[focusYear];
+ if(remove)a.splice(a.indexOf(i),1);
+ else if(a.length<3&&!reels.flat().includes(i))a.push(i);else return msg('다른 연도를 선택하거나 문장을 하나 빼 주세요.');
+ renderTape();
+}
+function restore(){
+ if(reels[0].join('')!=='251'||reels[1].join('')!=='403')return msg('끊기는 문장이 있습니다. 각 줄의 시작과 물건의 순서를 확인해 주세요.');
+ put(intro('01　/　대조 완료','서로 다른 새벽입니다.')+
+ '<div class="paper"><b>2026. 01. 01.　02시 16분</b><p>유아가족예배실에서 주무시고 계세요.</p><div class="line"></div><b>2027. 01. 01.　02시 16분</b><p>3층에서 깨어 계세요. 오늘 기획안을 읽어 주셨습니다.</p><div class="line"></div><div class="letter">성함만 다시 여쭤볼게요.<br>작년에도 계셨죠?</div></div>'+
+ '<p><b>인계 오류</b>　월·일만 적은 문의는 같은 날짜의 옛 참석표에 성함만 겹쳐 찍힙니다. 실제 집계는 바뀌지 않습니다.</p><p>복구한 문장 수를 C에 적으세요.</p><output class="number">6</output><p>휴대전화를 내려놓고 두 해의 차이를 다른 분께 전해 주세요.</p><button class="simple" onclick="boot()">다시 조립하기</button>');
+}
+function lock(){
+ put(intro('02　/　접수대장','다섯 기록을 모으셨나요?','공동 정리표 A부터 E까지의 한 자리 숫자를 차례로 입력해 주세요. 개인 비밀번호는 사용하지 마세요.')+
+ '<output aria-label="다섯 자리" class="number" id="n"></output><div class="pad">'+[1,2,3,4,5,6,7,8,9,'지움',0,'확인'].map(i=>'<button class="'+(i==='확인'?'strong sm':i==='지움'?'sm':'')+'" onclick="key(this.textContent)">'+i+'</button>').join('')+'</div><div id="msg" role="status"></div><details><summary>어느 숫자였나요?</summary>A는 질문, B는 문 바깥, C는 복구한 문장 수, D는 귀가 문의, E는 사진 문의를 봐 주세요.</details>');digits()
+}
+function digits(){$('n').textContent=code.padEnd(5,'_')}
+function key(v){
+ msg('');
+ if(v==='지움')code=code.slice(0,-1);
+ else if(v==='확인'){
+  if(code==='92647')return classify();
+  if(code.length<5)return msg('다섯 자리 모두 필요합니다.');
+  code='';msg('연결되지 않았습니다. D에 순서 대신 접수 번호 끝자리를 넣으셨나요?')
+ }else if(code.length<5)code+=v;
+ digits()
+}
+function classify(){
+ const opts=['선물 수량 문의','귀가 가능 여부 문의','옥상 열쇠 문의'];
+ let items=[['09번',opts],['04번',opts],['07번',opts],['오늘 인계 일지의 대답',['성함부터요','연도부터요','인원부터요']]];
+ put(intro('02　/　문의 분리','이름은 그대로 두세요.','잘못 옮겨진 세 문의의 내용과 2027년 인계 메모 끝 글자 다섯 개를 확인하세요.')+
+ '<form onsubmit="judge();return false">'+items.map(([a,os],i)=>'<label>'+a+'<select id="s'+i+'" required><option value="">선택해 주세요</option>'+os.map((v,j)=>'<option value="'+j+'">'+v+'</option>').join('')+'</select></label>').join('')+
+ '<div id="msg" role="status"></div><button class="strong full" type="submit">문의 옮기기</button></form>')
+}
+function judge(){
+ const ans=[0,1,2,3].map(i=>$('s'+i).value).join('');
+ if(!ans.startsWith('012'))return msg('09번은 어떤 숫자였나요? 선물 수령과 선물 문의를 구분해 보세요.');
+ if(ans!=='0121')return msg('올해 기록에 적힌 순서대로 다섯 글자를 읽어 주세요.');
+ put(intro('02　/　8명　·　8명','문의가 한 건 남았습니다.')+
+ '<div class="paper"><b>2027. 01. 01.</b><p>09번　선물 수량을 물으셨습니다.<br>04번　먼저 가도 되는지 물으셨습니다.</p><div class="line"></div><b>□□□□. 01. 01.　/　07번 후속 문의</b><div class="letter">“작년 오늘 뽑으신 기획안 기억하세요? 제가 첫 모임 준비를 도와드려도 될까요?”</div><div class="line"></div>첨부　/　옥상 열쇠 문의와 같은 분</div>'+
+ '<p>진행자에게 <b>“07번의 다음 쪽도 있나요?”</b>라고 여쭤보세요. 야식 자리에서 뽑은 보관용 띠가 필요합니다.</p><button class="simple" onclick="boot()">처음으로</button>')
+}
+function boot(){
+ reels=[[],[]];focusYear=0;code='';
+ if(location.hash==='#listen')renderTape();
+ else if(location.hash==='#return')lock();
+ else put(intro('01. 01.　/　열람','신년의 밤','종이에서 지정한 창구만 열어 주세요.')+'<a href="#listen">①　02시 16분 전사본</a><a href="#return">②　접수대장</a>')
+}
+addEventListener('hashchange',boot);addEventListener('keydown',e=>{if(!$('n')||e.metaKey||e.ctrlKey||e.altKey)return;if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();key(e.key==='Enter'?'확인':e.key==='Backspace'?'지움':e.key)}});boot();
+</script></body></html>
