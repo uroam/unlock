@@ -43,36 +43,74 @@ details{margin:15px 0;color:var(--mut);font-size:14px}summary{cursor:pointer}str
 'use strict';
 const $=x=>document.getElementById(x),view=$('view'),intro=(k,t,p='')=>'<div class="ey">'+k+'</div><h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':'');
 document.querySelector('.wave').innerHTML=[4,9,12,6,21,15,6,4,8,24,17,12,4,7,12,5].map(v=>'<i style="height:'+v+'px"></i>').join('');
-const tapes=['연필로 제목을 두 번 쓰고 붙인 건 스티커.','카드는 그대로 두세요. 그분은 위층에서 주무세요.','담요를 덮어 드렸어요. 옆에 놓인 건 종이컵.','스티커를 세고 있어요. 그분이 아래층에서 기획안을 읽고 계세요.','기획안을 적으려고 빌린 건 연필.','종이컵을 치워 주세요. 젖으면 안 되는 건 카드.'];
-let reels,focusYear,code;
-function put(t){view.innerHTML=t;window.scrollTo(0,0)}
+let audioNow=null, timerNow=null, serial=0;
+function silence(){
+ serial++;
+ if(audioNow){audioNow.onended=null;audioNow.onerror=null;audioNow.pause();audioNow=null}
+ clearTimeout(timerNow);
+}
+function runClip(seq,src,target,done){
+ silence();const ticket=serial;let pos=0,finished=false;
+ function paint(i){target.textContent=seq[i][1]}
+ function end(){if(finished||ticket!==serial)return;finished=true;clearTimeout(timerNow);paint(seq.length-1);done()}
+ function next(){if(ticket!==serial||finished)return;paint(pos);const ms=seq[pos++][0];timerNow=setTimeout(pos<seq.length?next:end,ms)}
+ next();
+ if(src){
+  audioNow=new Audio(src);
+  let warned=false;
+  function warn(){if(ticket===serial&&!warned){warned=true;let t=document.getElementById('silent');if(t)t.textContent='음성을 열 수 없어 자막으로 재생합니다.'}}
+  audioNow.onerror=warn;audioNow.onended=end;
+  audioNow.onloadedmetadata=()=>{
+    const a=audioNow;if(!a||!isFinite(a.duration)||!a.duration||ticket!==serial)return;
+    clearTimeout(timerNow);
+    const total=seq.reduce((v,row)=>v+row[0],0);
+    function tick(){
+      if(finished||ticket!==serial)return;
+      if(warned){pos=0;next();return}
+      let t=a.currentTime*total/a.duration,i=0;
+      while(i<seq.length-1&&t>=seq[i][0])t-=seq[i++][0];paint(i);
+      timerNow=setTimeout(tick,100);
+    }
+    tick();
+  };
+  audioNow.play().catch(warn)
+ }
+}
+const broadcast=[
+ [[2000,'다들 식사하셨나요?'],[3000,'슬슬 정리하고 다음 순서 진행할게요.'],[3300,'혹시 아직 아래층에 계신 분 있으세요?']],
+ [[2700,'네, 저 지금 본당에 있는데요.'],[3200,'아니요. 아직 안 내려갔어요.'],[1600,'네?'],[3100,'제가 지금 3층에 있다고요?']]
+];
+const clips=[null,null];
+let code='',heard=0;
+function put(html){silence();view.innerHTML=html;window.scrollTo(0,0)}
 function msg(s){$('msg').textContent=s}
-function renderTape(){
- let a=reels[focusYear], avail=tapes.map((v,i)=>i).filter(i=>!reels.flat().includes(i)), both=reels.flat().length===6;
- function clip(i,k,remove){return '<button class="tape '+(remove?'sel':'')+'" data-i="'+i+'" onclick="tap('+i+','+remove+')"><i>'+(remove?'0'+(k+1):'P'+(i+1))+'</i><span>'+tapes[i]+'</span><em aria-label="'+(remove?'빼기':'넣기')+'">'+(remove?'−':'+')+'</em></button>'}
- view.innerHTML=intro('01　/　02시 16분　·　전사본','같은 분을 찾으시나요?','연도를 선택한 뒤, 아래 문장을 순서대로 세 개씩 넣으세요. 누르면 뺄 수도 있습니다.')+
- '<div class="bar">'+reels.map((r,j)=>'<button class="tab" aria-pressed="'+(j===focusYear)+'" onclick="focusYear='+j+';renderTape()">'+(2026+j)+'년　'+r.length+' / 3</button>').join('')+'</div>'+
- a.map((i,k)=>clip(i,k,true)).join('')+(a.length<3?'<div class="miss">'+(2026+focusYear)+'년　·　'+(a.length+1)+'번째 문장 대기 중</div>':'')+
- (both?'<button class="strong full" onclick="restore()">두 기록 대조하기</button>':'')+
- '<div id="msg" role="status"></div>'+(avail.length?'<div class="tit">미분류 문장　/　'+avail.length+'개</div>':'')+avail.map(i=>clip(i,i,false)).join('')+
- '<div class="row"><button class="simple" onclick="boot()">비우고 다시 조립</button><span class="small">문장을 눌러 이동</span></div><details><summary>연결이 막혔을 때</summary>첫 물건은 C 표지와 D 종이에 있습니다. 담요로 시작한 문장의 끝은 종이컵입니다. 다른 문장도 마지막 물건을 이어 보세요.</details>';
- if(a.length===3&&!both)msg('다른 연도 탭을 눌러 남은 문장을 놓으세요.');
+function listen(){
+ put(intro('01　/　4층 방송실 쪽','두 통의 연락','1월 1일 오전 2시 16분. 같은 진행자에게서 걸려 온 전화입니다. 한 통씩 열어 주세요.')+
+ '<div class="paper"><b id="line">수신 대기</b><div class="line"></div><div class="letter" style="min-height:130px" id="caption" aria-live="polite">목소리의 주인이 어디에 있는지 기억해 주세요.</div><div class="line"></div><small id="status">00:00　 /　대기</small></div>'+
+ '<p id="silent" class="small"></p><div class="bar"><button id="one" onclick="playTape(0)">01　진행 안내</button><button id="two" onclick="playTape(1)" disabled>02　수신 전화</button></div><button class="simple" id="skip" onclick="fast()" hidden>전체 자막 보기</button><div id="reveal"></div>')
 }
-function tap(i,remove){
- let a=reels[focusYear];
- if(remove)a.splice(a.indexOf(i),1);
- else if(a.length<3&&!reels.flat().includes(i))a.push(i);else return msg('다른 연도를 선택하거나 문장을 하나 빼 주세요.');
- renderTape();
+let curr=0;
+function playTape(i){
+ curr=i;$('line').textContent=['본당　/　진행 안내','본당　/　통화 기록'][i];$('status').textContent='02:16　 /　재생 중';$('skip').hidden=false;
+ $('silent').textContent=clips[i]?'':'전사 기록을 자막으로 재생합니다.';
+ runClip(broadcast[i],clips[i],$('caption'),()=>ended(i))
 }
-function restore(){
- if(reels[0].join('')!=='251'||reels[1].join('')!=='403')return msg('끊기는 문장이 있습니다. 각 줄의 시작과 물건의 순서를 확인해 주세요.');
- put(intro('01　/　대조 완료','서로 다른 새벽입니다.')+
- '<div class="paper"><b>2026. 01. 01.　02시 16분</b><p>유아가족예배실에서 주무시고 계세요.</p><div class="line"></div><b>2027. 01. 01.　02시 16분</b><p>3층에서 깨어 계세요. 오늘 기획안을 읽어 주셨습니다.</p><div class="line"></div><div class="letter">성함만 다시 여쭤볼게요.<br>작년에도 계셨죠?</div></div>'+
- '<p><b>인계 오류</b>　월·일만 적은 문의는 같은 날짜의 옛 참석표에 성함만 겹쳐 찍힙니다. 실제 집계는 바뀌지 않습니다.</p><p>2026년 마지막 문장은 P2입니다. D에 번호만 적으세요.</p><output class="number">2</output><p>휴대전화를 내려놓고 두 해의 차이를 조원과 정리해 주세요.</p><button class="simple" onclick="boot()">다시 조립하기</button>');
+function fast(){silence();ended(curr)}
+function ended(i){
+ heard|=1<<i;$('skip').hidden=true;$('caption').textContent=broadcast[i].map(r=>r[1]).join(' ');$('status').textContent='02:16　 /　기록 종료';
+ $('two').disabled=false;
+ if(heard===3&&!$('question')){
+ $('reveal').innerHTML='<div id="question"><div class="ey">3층 카페테리아　 /　같은 시각</div><p>진행자가 중앙 테이블을 떠나지 않았습니다. 통화 내용과 이 확인 기록을 합하면 같은 사람이 몇 곳에 있다는 뜻인가요?</p><div class="bar"><button onclick="answer(1)">한 곳</button><button onclick="answer(2)">두 곳</button></div><p id="msg" role="status"></p></div>'
+ }
+}
+function answer(n){
+ if(n!==2)return msg('본당은 4층입니다. 3층 테이블에 계신 분도 진행자입니다.');
+ $('reveal').innerHTML='<div id="question"><div class="ey">위치 중복　/　D</div><output class="number">2</output><p>4층 본당과 3층 카페테리아. 두 기록의 월·일과 시각은 같고 연도가 빠졌습니다.</p><div class="paper"><div class="letter">성함을 확인하신 분은<br>본인의 성함도 기억하고 계십니까?</div></div><p>조원들과 중앙 테이블로 돌아가 주세요.</p></div>';
+ $('question').scrollIntoView({block:'center'})
 }
 function lock(){
  put(intro('02　/　백만제자교회 접수대장','여섯 기록을 모으셨나요?','현재 열한 분이 호명 대기 중입니다. 잘못 넘어온 세 건을 분리하려면 A부터 F까지의 숫자 한 자리씩을 입력하세요.')+
- '<output aria-label="여섯 자리" class="number" id="n"></output><div class="pad">'+[1,2,3,4,5,6,7,8,9,'지움',0,'확인'].map(i=>'<button class="'+(i==='확인'?'strong sm':i==='지움'?'sm':'')+'" onclick="key(this.textContent)">'+i+'</button>').join('')+'</div><div id="msg" role="status"></div><details><summary>숫자를 다시 확인하려면</summary>A는 조각 순서, B는 사진 문의 끝자리, C는 문 밖의 숫자, D는 작년 마지막 문장의 P 번호, E는 귀가 문의 회차, F는 다음 날 전송될 문안 번호의 끝자리입니다.</details>');digits()
+ '<output aria-label="여섯 자리" class="number" id="n"></output><div class="pad">'+[1,2,3,4,5,6,7,8,9,'지움',0,'확인'].map(i=>'<button class="'+(i==='확인'?'strong sm':i==='지움'?'sm':'')+'" onclick="key(this.textContent)">'+i+'</button>').join('')+'</div><div id="msg" role="status"></div><details><summary>숫자를 다시 확인하려면</summary>A는 조각 순서, B는 사진 문의 끝자리, C는 문 밖의 숫자, D는 동시에 기록된 장소 수, E는 귀가 문의 회차, F는 다음 날 전송될 문안 번호의 끝자리입니다.</details>');digits()
 }
 function digits(){$('n').textContent=code.padEnd(6,'_')}
 function key(v){
@@ -86,35 +124,28 @@ function key(v){
  digits()
 }
 function classify(){
- const opts=['선물 수량 문의','귀가 가능 여부 문의','옥상 열쇠 문의','호명 예약'];
- const items=[['09번',opts],['04번',opts],['07번',opts],['01번　/　진행자 명의',opts],['2027년 인계 일지의 대답',['성함부터요','연도부터요','인원부터요']]];
- put(intro('02　/　2027. 12. 31.','이 날짜에 등록되었습니다.','열쇠를 찾던 분도, 먼저 가신다는 분도 아닌 다른 한 분이 기록을 추가했습니다. 맨 아래 서명은 진행자 본인의 것입니다.')+
- '<div class="paper"><b>등록　2027. 12. 31.　23시 59분</b><br>발송　2분 뒤　/　예약 01번<br>보낸 분　신년의 밤 진행자<div class="line"></div><div class="letter">“성함 한 번만 더 말씀해 주시겠어요?”</div></div>'+
- '<p>세 문의와 발송 예약을 구분해 주세요. 인계 메모의 끝 글자도 필요합니다.</p><form onsubmit="judge();return false">'+items.map(([a,os],i)=>'<label>'+a+'<select id="s'+i+'" required><option value="">선택해 주세요</option>'+os.map((v,j)=>'<option value="'+j+'">'+v+'</option>').join('')+'</select></label>').join('')+
- '<div id="msg" role="status"></div><button class="strong full" type="submit">참석자 여덟 분으로 정정하기</button></form>')
+ put(intro('복구 완료　/　등록일','2027. 12. 31.','방금 입력한 여섯 자리는 이번 행사가 끝나고 거의 1년이 지난 뒤의 날짜입니다.')+
+ '<div class="paper"><b>23시 59분　/　01번 · 호명 예약</b><p>작성　진행자　 /　2분 후 전달</p><div class="line"></div><div class="letter">“이름이 뭐였죠?”</div></div>'+
+ '<h2>잘못 넘어온 세 건을 옮겨 주세요.</h2><form onsubmit="judge();return false">'+['09','04','07'].map((s,i)=>'<label>'+s+'번 문의<select id="s'+i+'" required><option value="">어떤 문의였나요?</option><option value="key">옥상 열쇠</option><option value="qty">선물 수량</option><option value="go">귀가 가능 여부</option></select></label>').join('')+
+ '<div id="msg" role="status"></div><button class="strong full">명단 정정하기</button></form>')
 }
 function judge(){
- const ans=[0,1,2,3,4].map(i=>$('s'+i).value).join('');
- if(!ans.startsWith('0123'))return msg('09번은 선물 문의입니다. 01번은 F에서 알아낸 진행자의 기록입니다.');
- if(ans!=='01231')return msg('2027년 인계 메모에서 끝 글자를 순서대로 읽어 주세요.');
- put(intro('참석표 정정 완료　/　11명 → 8명','그런데 아직 발송 대기 중입니다.')+
- '<div class="paper"><b>2027. 01. 01.</b><p>09번　선물 수량 문의<br>04번　먼저 가도 되는지 문의</p><div class="line"></div><b>연도 미상　01. 01.　/　07번</b><p>옥상 열쇠를 빌릴 수 있나요?</p><div class="line"></div><b>2027. 12. 31.　23시 59분　/　01번</b><p>2분 뒤 똑같은 질문이 나갑니다. 누군가 이름을 대답하면 이전 명단이 다시 늘어납니다.</p></div>'+
- '<div class="ey">새 목표　/　자정을 넘기는 첫 문장 고치기</div><h2>다음 새벽에 누가 답할까요?</h2><p>진행자에게 <b>③ 봉투와 기획안 제목 띠</b>를 받으세요. 종이에 먼저 발송일, 07번의 주인공과 그날 일어날 일을 적으세요.</p>'+
- '<form onsubmit="fix();return false"><label>발송일 여섯 자리　/　연·월·일 두 자리씩<input id="day" type="text" inputmode="numeric" autocomplete="off" placeholder="YYMMDD" maxlength="6" pattern="[0-9]{6}" required style="width:100%;margin-top:6px;letter-spacing:.2em"></label><label>다음 신년의 밤 첫 안내<select id="action" required><option value="">문안을 골라 주세요</option><option value="name">인원 확인을 위해 성함부터 알려 주세요.</option><option value="roof">열쇠가 필요한 분은 옥상에서 기다리세요.</option><option value="year">연도부터 적어 주세요. 옥상 문은 열지 않습니다.</option></select></label>'+
- '<div id="msg" role="status"></div><button class="strong full" type="submit">게임 속 예약 문안 교체</button></form>')
+ if(['qty','go','key'].some((v,i)=>$('s'+i).value!==v))return msg('선물 수령표 아래의 09번과 귀가 문의의 번호를 대조해 주세요.');
+ put(intro('참석표 정정　/　11명 → 8명','이름이 다시 올라옵니다.')+
+ '<div class="paper"><b>2027. 01. 01.</b><p>09번　선물 수량 문의<br>04번　귀가 가능 여부 문의</p><div class="line"></div><b>????. 01. 01.</b><p>07번　옥상 열쇠 문의　/　회신 대기</p><div class="line"></div><b>2027. 12. 31.　23시 59분</b><p>01번　2분 뒤에 다시 성함을 묻습니다. 누군가 대답하면 같은 날짜의 옛 참석표에 이름이 겹쳐 찍힙니다.</p></div>'+
+ '<div class="ey">새 목표　/　반복되는 질문을 멈추세요.</div><h2>자정을 넘기는 첫 문장</h2><p>③ 봉투를 열고 기획안의 제목 띠를 받으세요. 이 질문이 전달되는 날짜와 그날 참석할 분을 종이에 먼저 적으세요.</p>'+
+ '<form onsubmit="fix();return false"><label>발송일 여섯 자리　/　연·월·일 두 자리씩<input id="day" type="text" inputmode="numeric" autocomplete="off" placeholder="YYMMDD" maxlength="6" pattern="[0-9]{6}" required style="width:100%;margin-top:6px;letter-spacing:.2em"></label><label>다음 신년의 밤 첫 안내<select id="action" required><option value="">문안을 골라 주세요</option><option value="name">성함부터 알려 주세요.</option><option value="year">연도부터 적어 주세요. 옥상 문은 열지 않습니다.</option><option value="copy">작년 출석표를 그대로 읽겠습니다.</option></select></label><div id="msg" role="status"></div><button class="strong full">게임 속 예약 문안 교체</button></form>')
 }
 function fix(){
- if($('day').value!=='280101')return msg('등록일은 12월의 마지막 날입니다. 그날 밤 11시 59분에서 2분 뒤를 적어 주세요.');
- if($('action').value!=='year')return msg('이름을 물으면 같은 일이 반복됩니다. 3층에서 읽은 안내문의 옥상 규칙도 떠올려 주세요.');
- put(intro('2028. 01. 01.　/　00시 01분','세 번의 새벽이 겹쳤습니다.')+
- '<div class="paper"><b>2026　·　여덟 분</b><p>이전 참석표에 잘못 겹친 세 건을 분리했습니다.</p><b>2027　·　오늘의 기획안</b><p>여러분이 정한 제목이 다음 해에 도착했습니다.</p><b>2028　·　07번 회신</b><div class="line"></div><div class="letter">“지난해 오늘 뽑으신 그 기획안, 저도 같이 준비해도 될까요?”</div></div>'+
- '<p>01번 문안 교체 완료　·　이름을 묻는 호명은 취소되었습니다.</p><h2>④ 확인 봉투를 열어 주세요.</h2><p class="small">게임 속 기록입니다. 실제 메시지를 보내거나 저장하지 않습니다.</p><button class="simple" onclick="boot()">처음으로</button>')
+ if($('day').value!=='280101')return msg('등록일 밤 11시 59분에서 2분 뒤입니다. 연도까지 바뀌었나요?');
+ if($('action').value!=='year')return msg('성함을 다시 묻거나 예전 명단을 읽으면 같은 기록이 반복됩니다.');
+ put(intro('2028. 01. 01.　/　00시 01분','예약된 호명을 멈췄습니다.')+'<div class="paper"><b>교체한 첫 문장</b><div class="letter">연도부터 적어 주세요.<br>옥상 문은 열지 않습니다.</div><div class="line"></div>07번 회신　/　수신 대기 중</div><p>세 번째 새벽이 열렸습니다. 진행자에게 “회신이 왔습니다”라고 말씀해 주세요. ④ 봉투는 회신을 듣고 함께 엽니다.</p><small>게임 속 기록이며 실제 발송 내역은 없습니다.</small>')
 }
 function boot(){
- reels=[[],[]];focusYear=0;code='';
- if(location.hash==='#listen')renderTape();
+ code='';heard=0;
+ if(location.hash==='#listen')listen();
  else if(location.hash==='#return')lock();
- else put(intro('01. 01.　/　열람','신년의 밤','종이에서 지정한 창구만 열어 주세요.')+'<a href="#listen">①　02시 16분 전사본</a><a href="#return">②　접수대장</a>')
+ else put(intro('백만제자교회　/　청년부','신년의 밤','받으신 안내에 따라 한 곳만 확인하세요.')+'<a href="#listen">①　02시 16분 방송 기록</a><a href="#return">②　접수대장</a>')
 }
 addEventListener('hashchange',boot);addEventListener('keydown',e=>{if(!$('n')||e.metaKey||e.ctrlKey||e.altKey)return;if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();key(e.key==='Enter'?'확인':e.key==='Backspace'?'지움':e.key)}});boot();
 </script></body></html>
