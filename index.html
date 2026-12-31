@@ -35,6 +35,7 @@ a,.full{display:block;width:100%;text-align:center;margin:10px 0}
 label{display:block;font-size:15px;margin:12px 0;color:var(--mut)}select{width:100%;margin-top:5px;background:#1c2b3f;color:white}
 .wave{display:flex;align-items:center;gap:3px;height:30px;width:81px}.wave i{display:block;width:2px;background:var(--t)}
 details{margin:15px 0;color:var(--mut);font-size:14px}summary{cursor:pointer}strong{color:white}
+.case{width:100%;display:grid;grid-template-columns:46px 1fr 15px;text-align:left;align-items:center;gap:14px;background:#19293c;border-color:#3d5269;margin:12px 0;padding:18px 12px;border-radius:12px}.case .badge{border:1px solid #769caa;color:#c3e6dc;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;font-weight:bold}.case b{font:600 19px/1.4 serif;color:var(--ink)}.case small,.case em{display:block;color:var(--mut);font-size:13px;margin-top:4px}.case em{color:var(--accent);font-style:normal}.case strong{font-size:23px;color:var(--accent)}.rail{display:flex;gap:6px}.rail i{flex:1;height:3px;background:#374858}.rail .lit{background:#9dd8c2}.tasks{padding:0;list-style:none;counter-reset:step;margin:22px 0}.tasks li{counter-increment:step;padding:10px 0 10px 35px;position:relative;border-top:1px solid #465467;font-size:15px}.tasks li:before{content:'0' counter(step);position:absolute;left:0;color:var(--t);font:14px/1.7 monospace}.entry{width:100%;font-size:18px;cursor:text}form label{color:var(--accent);font-weight:600}button{min-height:48px}.paper p{margin-top:6px}select{font-size:16px}
 </style></head>
 <body><main><header><span>백만제자교회　 /　01.01</span><div class="wave" aria-hidden="true"></div></header>
 <div id="view"></div><footer><span>백만제자교회　·　게임용</span><span>입력 내용 전송 없음</span></footer>
@@ -82,9 +83,9 @@ let code='',heard=0;
 function put(html){silence();view.innerHTML=html;window.scrollTo(0,0)}
 function msg(s){$('msg').textContent=s}
 function listen(){
- put(intro('01　/　4층 방송실 쪽','같은 목소리','1월 1일 오전 2시 16분. 진행 안내와 그 직후의 통화입니다. 두 기록을 순서대로 확인하세요.')+
+ put(nav()+intro('D　/　4층 방송실 쪽','같은 목소리','1월 1일 오전 2시 16분. 진행 안내와 그 직후의 통화입니다. 두 기록을 순서대로 확인하세요.')+
  '<div class="paper"><b id="line">수신 대기</b><div class="line"></div><div class="letter" style="min-height:130px" id="caption" aria-live="polite">목소리의 주인이 어디에 있는지 기억해 주세요.</div><div class="line"></div><small id="status">00:00　 /　대기</small></div>'+
- '<p id="silent" class="small"></p><div class="bar"><button id="one" onclick="playTape(0)">01　진행 안내</button><button id="two" onclick="playTape(1)" disabled>02　수신 전화</button></div><button class="simple" id="skip" onclick="fast()" hidden>전체 자막 보기</button><div id="reveal"></div>')
+ '<p id="silent" class="small"></p><div class="bar"><button id="one" onclick="playTape(0)">01　진행 안내</button><button id="two" onclick="playTape(1)" disabled>02　수신 전화</button></div><button class="simple" id="skip" onclick="fast()" hidden>전체 자막 보기</button><div id="reveal"></div>'+previous())
 }
 let curr=0;
 function playTape(i){
@@ -103,7 +104,8 @@ function ended(i){
 }
 function answer(){
  if($('call').value!=='4층 본당'||$('seen').value!=='3층 카페테리아')return msg('02의 첫 문장과 오늘 투표한 중앙 테이블을 각각 떠올려 보세요.')
- $('reveal').innerHTML='<div id="question"><div class="ey">위치 중복　/　D</div><output class="number">2</output><p>4층 본당과 3층 카페테리아. 기록에 찍힌 장소는 두 곳입니다. 월·일과 시각만 같고 연도가 없으니 같은 날인지는 아직 모릅니다.</p><div class="paper"><div class="letter">성함을 확인하신 분은<br>본인의 성함도 기억하고 계십니까?</div></div><p>조원들과 중앙 테이블로 돌아가 주세요.</p></div>';
+ saveStep(4);
+ $('reveal').innerHTML='<div id="question"><div class="ey">위치 중복　/　D</div><output class="number">2</output><p>4층 본당과 3층 카페테리아. 기록에 찍힌 장소는 두 곳입니다. 월·일과 시각만 같고 연도가 없으니 같은 날인지는 아직 모릅니다.</p><div class="paper"><div class="letter">성함을 확인하신 분은<br>본인의 성함도 기억하고 계십니까?</div></div><p>조원들과 중앙 테이블로 돌아가 주세요.</p><button class="strong full" onclick="go(4)">복귀 안내 보기</button></div>';
  $('question').scrollIntoView({block:'center'})
 }
 function lock(){
@@ -140,11 +142,78 @@ function fix(){
  if($('action').value!=='year')return msg('성함을 다시 묻거나 예전 명단을 읽으면 같은 기록이 반복됩니다.');
  put(intro('2028. 01. 01.　/　00시 01분','예약된 호명을 멈췄습니다.')+'<div class="paper"><b>교체한 첫 문장</b><div class="letter">연도부터 적어 주세요.<br>옥상 문은 열지 않습니다.</div><div class="line"></div>07번 회신　/　수신 대기 중</div><p>세 번째 새벽이 열렸습니다. 진행자에게 “회신이 왔습니다”라고 말씀해 주세요. ④ 봉투는 회신을 듣고 함께 엽니다.</p><small>게임 속 기록이며 실제 발송 내역은 없습니다.</small>')
 }
+const missions=[
+ {name:"사라진 세 줄",path:"4층 카페테리아 → 본당 악기공간 쪽",letters:"AB",paper:18,
+ steps:[
+ ["A","4층 카페테리아","네 컷을 복원하세요",["촬영표 여섯 조각 중 네 장을 고르세요. 시작부터 마침까지 오른쪽 소품과 다음 조각의 왼쪽 소품을 잇습니다.","같은 이름은 한 번만 나옵니다. 가운데 숫자 네 개가 촬영 연도와 같은지 확인하세요.","촬영한 여덟 이름과 09번 문의 내용을 조별 종이에 적어 주세요."],"왼쪽에 종이컵이 적힌 조각은 몇 번째인가요?","2","종이컵을 넘기는 쪽이 아니라 받는 쪽을 찾으세요. ‘시작’이 첫 번째입니다."],
+ ["B","4층 본당 안 · 악기공간 쪽","사진과 격자를 겹쳐 보세요",["옥상 사진을 10초간 보세요. 난간 위에 어떤 물건이 있나요? 사진 속 장소로 이동하지 마세요.","글자판은 고정하고, 가림판의 ▲가 그 물건을 향하도록 돌려 포개세요.","창 다섯 개를 위에서 아래로 읽고, 같은 줄은 왼쪽부터 읽으세요. 마지막에 사진 봉투 안의 쪽지를 펼치세요."],"창에 나타난 접수 번호의 끝자리는 무엇인가요?","7","가림판이 뒤집히지 않게 하세요. 앞의 네 글자가 ‘접수번호’로 읽혀야 합니다."]],
+ report:["촬영한 여덟 이름과 09번 문의 내용","옥상 사진에서 읽은 접수 번호와 문의 내용. 사진을 찍은 해와 문의한 해를 구분하세요."]},
+ {name:"겹치는 목소리",path:"3층 카페테리아 입구 → 4층 본당",letters:"CD",paper:19,
+ steps:[
+ ["C","3층 카페테리아 입구","표지 네 장을 읽어 주세요",["약도와 시설 사용 기록부터 읽으세요. 3층을 쓰기 시작한 달과 오늘 야식이 열린 해를 종이에 적으세요.","입구 → 약도 위쪽 가장 긴 방 → 오른쪽 위 방 → 그 바로 아래 방 순서로 갑니다.","첫 표지의 1번, 둘째의 2번처럼 순서에 맞춰 낱말을 이으세요. 완성한 장소는 4층입니다."],"네 표지를 합친 장소의 이름은 무엇인가요?","유아가족예배실","두 글자, 두 글자, 두 글자, 한 글자 순서입니다. 문은 열지 마세요."],
+ ["C","4층 본당 · 유아가족예배실 문 밖","휴식 기록을 확인하세요",["문을 열지 말고 바깥에 붙은 휴식 기록만 읽으세요.","입실과 퇴실 시각이 어떤 순서로 적혔는지 메모하세요."],"현재 쉬고 있다고 적힌 인원은 몇 명인가요?","1","입실 시각과 퇴실 시각의 차이가 아니라 기록에 적힌 인원입니다."],
+ ["D","4층 본당 안 · 방송실 쪽 탁자","방송 기록을 찾으세요",["조원들이 모두 도착하면 D 표지의 시각을 찾으세요. 방송실 안에는 들어가지 마세요.","밤 그림을 다시 스캔할 필요는 없습니다. 아래에 시각을 적으면 이 휴대전화에서 두 기록을 들을 수 있어요."],"표지에 적힌 시각 네 자리","0216","오전 1시 5분은 0105로 적습니다. 입실·퇴실 기록 대신 D 표지를 보세요."],
+ ["D","4층 본당 안 · 방송실 쪽 탁자","두 기록을 들으세요"]],
+ report:["3층 사용 시작 시점과 휴식 기록의 이상한 점","진행자가 직접 말한 위치와 목격된 위치. 두 기록에서 빠진 날짜 정보를 확인하세요."]},
+ {name:"자정을 넘긴 문장",path:"3층 보듬실 앞 → 디딤실 앞",letters:"EF",paper:20,
+ steps:[
+ ["E","3층 보듬실 앞 탁자","문의 순서를 복원하세요",["E 쪽지 가·나·다의 조건을 나눠 읽으세요. 벽의 C 표지는 사용하지 않습니다.","02번보다 앞서는 번호와 두 회차 뒤에 오는 번호부터 놓으세요. 나머지 번호도 한 번씩만 씁니다."],"접수 번호 네 개를 회차 순으로 적으세요.","06020408","02번은 첫째일 수 없고 두 회차 뒤에도 자리가 있어야 합니다. 각 번호는 두 자리예요."],
+ ["E","3층 보듬실 앞 탁자","문의와 실제 귀가를 구분하세요",["복원한 순서는 06 → 02 → 04 → 08입니다. 보드게임과 연속된 세 문의를 맞춰 보세요.","귀가 문의의 접수 번호는 별도로 적으세요. 먼저 가도 되냐고 묻는 것과 실제로 귀가한 것은 다릅니다."],"귀가 문의는 몇 번째로 들어왔나요?","3","게임 문의의 자리를 고정한 뒤 야식, 담요, 귀가 순으로 빈칸을 채우세요."],
+ ["F","3층 디딤실 앞 탁자","전송 시각을 계산하세요",["명찰은 접어 둔 채 예약표의 각 등록 시각에 지연 시간을 더하세요.","전송 순서로 정렬한 다음 ㉡과 ㉢의 조건으로 작성자와 문안을 짝지으세요. 자정을 넘긴 문장을 종이에 적으세요."],"다음 날 전송되는 문안의 접수 번호 끝자리는 무엇인가요?","1","23시 59분 다음 분은 00시 00분입니다. 전송 시각의 끝자리와 접수 번호를 구분하세요."]],
+ report:["귀가 문의의 회차와 접수 번호","예약 작성자와 등록·전송 시각. 접힌 명찰 앞뒤를 확인하고 명찰을 중앙으로 가져오세요."]}
+];
+let team=-1,step=0;
+const memory=[0,0,0],cacheKey='winterwalk27:';
+function progress(i){
+ try{let n=Number(localStorage.getItem(cacheKey+i));if(Number.isInteger(n)&&n>=0&&n<=missions[i].steps.length)memory[i]=Math.max(memory[i],n)}catch{}
+ return memory[i]
+}
+function saveStep(n){
+ memory[team]=n;try{localStorage.setItem(cacheKey+team,String(n))}catch{}
+}
+function choose(){
+ team=-1;heard=0;
+ put(intro('01　/　현장 조사','몇 조인가요?','조마다 한 대로 진행하세요. 각 조가 두 자리와 근거를 찾아 3층 중앙에서 합칩니다.')+
+ missions.map((m,i)=>{let n=progress(i);return `<button class="case" onclick="start(${i})"><span class="badge">${i+1}조</span><span><b>${m.name}</b><small>${m.path}</small><em>${m.letters[0]} → ${m.letters[1]}　·　${n===m.steps.length?'복귀 안내':n?'이어서 진행':'시작하기'}</em></span><strong>›</strong></button>`}).join('')+
+ '<p class="small">조장에게 받은 종이와 펜을 챙기세요. 표시된 자료만 보고 문은 열지 마세요. 실명은 휴대전화에 입력하지 않습니다.</p><details><summary>2조가 이미 방송실 쪽에 도착했나요?</summary><button class="full" onclick="team=1;go(progress(1)>=2?2:1)">C 휴식 기록 확인 후 방송 열기</button></details>')
+}
+function start(i){team=i;go(progress(i))}
+function nav(){
+ let m=missions[team];return `<div class="row"><button class="simple" onclick="choose()">‹ 조 선택</button><span class="small">${team+1}조　/　조사 메모 ${m.paper}쪽</span></div><div class="rail">${m.steps.map((s,j)=>'<i class="'+(j<=step?'lit':'')+'"></i>').join('')}</div>`
+}
+function go(n){
+ heard=0;step=n;let m=missions[team],s=m.steps[n];
+ if(!s)return finishTeam();
+ if(s[0]==='D'&&n===3)return listen();
+ const [key,place,title,lines,q,ans,hint]=s,txt=ans.length===7;
+ put(nav()+intro(key+'　 /　'+place,title)+
+ '<ol class="tasks">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ol>'+
+ `<form onsubmit="verifyStep(event)" autocomplete="off"><label for="ans">${q}</label><input id="ans" class="entry" inputmode="${txt?'text':'numeric'}" maxlength="24" placeholder="${txt?'장소 이름':ans.length===8?'두 자리씩 총 8자리':ans.length===4?'시·분 4자리':'숫자 한 자리'}" required><div id="msg" role="status"></div><button class="strong full">답 확인하기</button></form><details><summary>힌트 보기</summary><p>${hint}</p></details>`+previous())
+}
+function previous(){return step?'<button class="simple" onclick="go(step-1)">‹ 이전 단계</button>':''}
+function verifyStep(e){
+ e.preventDefault();let s=missions[team].steps[step],v=$('ans').value.trim().replace(/[\s,:·→-]/g,'').normalize('NFC');
+ if(v!==s[5]){msg('기록과 다릅니다. '+s[6]);$('ans').select();return}
+ passed()
+}
+function passed(){
+ let m=missions[team],s=m.steps[step],n=step+1,b=m.steps[n],done=!b||s[0]!==b[0];
+ saveStep(Math.max(progress(team),n))
+ put(nav()+intro(s[0]+'　/　대조 완료',done?'한 자리를 찾았습니다.':'기록이 맞습니다.')+
+ '<div class="paper"><div class="letter">'+s[0]+'　'+(s[5]||'2')+'</div><div class="line"></div><p>'+(done?m.report[s[0]===m.letters[0]?0:1]:s[0]==='C'?'4층 본당으로 이동해 문 바깥의 휴식 기록을 읽으세요.':'이 순서를 표에 적고 다음 단계로 넘어가세요.')+'</p></div><button class="strong full" onclick="go(step+1)">'+(b?'다음　·　'+b[1]:'복귀 안내 보기')+'</button>'+previous())
+}
+function finishTeam(){
+ let m=missions[team];put(nav()+intro('조사 완료　/　'+(team+1)+'조','3층 중앙 테이블로 복귀하세요.','공동 정리표 5쪽에 우리 조의 두 자리와 근거를 적고 다른 조를 기다려 주세요.')+
+ '<div class="paper">'+m.report.map((r,k)=>'<div class="letter">'+m.letters[k]+'　'+(m.steps.filter(s=>s[0]===m.letters[k]).pop()[5]||'2')+'</div><p>'+r+'</p>').join('<div class="line"></div>')+'</div>'+
+ '<p>세 조가 모여 봉투 ②의 보고서를 읽은 뒤, 진행자 안내에 따라 한 대로 일출 그림을 스캔하세요.</p>'+previous()+
+ '<details><summary>이 조의 진행 기록 지우기</summary><button class="full" onclick="saveStep(0);go(0)">이 조만 처음부터 다시 시작</button></details>')
+}
+
 function boot(){
  code='';heard=0;
- if(location.hash==='#listen')listen();
+ if(location.hash==='#listen')choose();
  else if(location.hash==='#return')lock();
- else put(intro('백만제자교회　/　청년부','신년의 밤','받으신 안내에 따라 한 곳만 확인하세요.')+'<a href="#listen">①　02시 16분 방송 기록</a><a href="#return">②　접수대장</a>')
+ else put(intro('백만제자교회　/　청년부','신년의 밤','받으신 안내에 따라 한 곳만 확인하세요.')+'<a href="#listen">①　조별 조사 시작</a><a href="#return">②　복귀 후 접수대장</a>')
 }
 addEventListener('hashchange',boot);addEventListener('keydown',e=>{if(!$('n')||e.metaKey||e.ctrlKey||e.altKey)return;if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();key(e.key==='Enter'?'확인':e.key==='Backspace'?'지움':e.key)}});boot();
 </script></body></html>
