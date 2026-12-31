@@ -36,6 +36,7 @@ label{display:block;font-size:15px;margin:12px 0;color:var(--mut)}select{width:1
 .wave{display:flex;align-items:center;gap:3px;height:30px;width:81px}.wave i{display:block;width:2px;background:var(--t)}
 details{margin:15px 0;color:var(--mut);font-size:14px}summary{cursor:pointer}strong{color:white}
 .case{width:100%;display:grid;grid-template-columns:46px 1fr 15px;text-align:left;align-items:center;gap:14px;background:#19293c;border-color:#3d5269;margin:12px 0;padding:18px 12px;border-radius:12px}.case .badge{border:1px solid #769caa;color:#c3e6dc;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;font-weight:bold}.case b{font:600 19px/1.4 serif;color:var(--ink)}.case small,.case em{display:block;color:var(--mut);font-size:13px;margin-top:4px}.case em{color:var(--accent);font-style:normal}.case strong{font-size:23px;color:var(--accent)}.rail{display:flex;gap:6px}.rail i{flex:1;height:3px;background:#374858}.rail .lit{background:#9dd8c2}.tasks{padding:0;list-style:none;counter-reset:step;margin:22px 0}.tasks li{counter-increment:step;padding:10px 0 10px 35px;position:relative;border-top:1px solid #465467;font-size:15px}.tasks li:before{content:'0' counter(step);position:absolute;left:0;color:var(--t);font:14px/1.7 monospace}.entry{width:100%;font-size:18px;cursor:text}form label{color:var(--accent);font-weight:600}button{min-height:48px}.paper p{margin-top:6px}select{font-size:16px}
+.gear{border-left:3px solid var(--t);background:#182e3a;padding:11px 14px;margin:13px 0 16px;font-size:15px;line-height:1.55}.gear b{display:block;color:var(--t);font-size:13px;margin-bottom:3px}.case .badge{line-height:1}.case{padding:14px 12px}.case small{font-size:14px}.case em{margin-top:6px}.case b{font-family:inherit;font-size:17px}.tasks{margin:12px 0}
 </style></head>
 <body><main><header><span>백만제자교회　 /　01.01</span><div class="wave" aria-hidden="true"></div></header>
 <div id="view"></div><footer><span>백만제자교회　·　게임용</span><span>입력 내용 전송 없음</span></footer>
@@ -105,11 +106,11 @@ function ended(i){
 function answer(){
  if($('call').value!=='4층 본당'||$('seen').value!=='3층 카페테리아')return msg('02의 첫 문장과 오늘 투표한 중앙 테이블을 각각 떠올려 보세요.')
  saveStep(4);
- $('reveal').innerHTML='<div id="question"><div class="ey">위치 중복　/　D</div><output class="number">2</output><p>4층 본당과 3층 카페테리아. 기록에 찍힌 장소는 두 곳입니다. 월·일과 시각만 같고 연도가 없으니 같은 날인지는 아직 모릅니다.</p><div class="paper"><div class="letter">성함을 확인하신 분은<br>본인의 성함도 기억하고 계십니까?</div></div><p>조원들과 중앙 테이블로 돌아가 주세요.</p><button class="strong full" onclick="go(4)">복귀 안내 보기</button></div>';
+ $('reveal').innerHTML='<div id="question"><div class="ey">위치 중복　/　D</div><output class="number">2</output><p>4층 본당과 3층 카페테리아. 기록에 찍힌 장소는 두 곳입니다. 월·일과 시각만 같고 연도가 없으니 같은 날인지는 아직 모릅니다.</p><div class="paper"><div class="letter">성함을 확인하신 분은<br>본인의 성함도 기억하고 계십니까?</div></div><p>19쪽 D 칸에 2를 적고, 통화와 목격 기록의 장소를 각각 적으세요.</p><button class="strong full" onclick="go(4)">복귀 안내 보기</button></div>';
  $('question').scrollIntoView({block:'center'})
 }
 function lock(){
- put(intro('02　/　백만제자교회 접수대장','여섯 기록을 모으셨나요?','2026년 참석표는 시작 8명, 귀가 0명, 종료 8명인데 이름은 11개입니다. 1조 AB, 2조 CD, 3조 EF 순으로 두 자리씩 이어 주세요.')+
+ put(intro('02　/　백만제자교회 접수대장','세 조가 모이면 한 대로 진행하세요','② 봉투의 23쪽 보고서를 읽은 뒤 3쪽 참석표와 5쪽 공동 정리표를 펼치세요. 각 조가 가져온 숫자를 1조 AB → 2조 CD → 3조 EF 순서로 입력하세요.')+
  '<output aria-label="여섯 자리" class="number" id="n"></output><div class="pad">'+[1,2,3,4,5,6,7,8,9,'지움',0,'확인'].map(i=>'<button class="'+(i==='확인'?'strong sm':i==='지움'?'sm':'')+'" onclick="key(this.textContent)">'+i+'</button>').join('')+'</div><div id="msg" role="status"></div><details><summary>숫자를 다시 확인하려면</summary>A는 종이컵으로 시작하는 촬영 조각의 순서, B는 옥상 사진 격자에서 나온 번호 끝자리, C는 문 밖의 숫자, D는 동시에 기록된 장소 수, E는 귀가 문의 회차, F는 다음 날 전송될 문안 번호의 끝자리입니다.</details>');digits()
 }
 function digits(){$('n').textContent=code.padEnd(6,'_')}
@@ -133,14 +134,14 @@ function judge(){
  if(['qty','go','key'].some((v,i)=>$('s'+i).value!==v))return msg('A의 인화 문의와 E의 귀가 문의를 먼저 대조하고, B의 격자에서 읽은 번호를 확인하세요.');
  put(intro('참석표 정정　/　11명 → 8명','이름이 다시 올라옵니다.')+
  '<div class="paper"><b>2027. 01. 01.</b><p>09번　사진 인화 문의<br>04번　귀가 가능 여부 문의</p><div class="line"></div><b>????. 01. 01.</b><p>07번　옥상 열쇠 문의　/　회신 대기</p><div class="line"></div><b>2027. 12. 31.　23시 59분</b><p>01번　2분 뒤에 다시 성함을 묻습니다. 누군가 대답하면 같은 날짜의 옛 참석표에 이름이 겹쳐 찍힙니다.</p></div>'+
- '<div class="ey">새 목표　/　반복되는 질문을 멈추세요.</div><h2>자정을 넘기는 첫 문장</h2><p>③ 봉투를 열고 기획안의 제목 띠를 받으세요. 이 질문이 전달되는 날짜와 그날 참석할 분을 종이에 먼저 적으세요.</p>'+
+ '<div class="ey">새 목표　/　반복되는 질문을 멈추세요.</div><h2>자정을 넘기는 첫 문장</h2><p>진행자에게 ③ 봉투와 선정된 제목 띠를 받으세요. 16쪽을 가운데 두고 함께 적으세요.<br><br>1조　제목 띠를 놓고 함께 할 일을 제안하세요.<br>2조　3조가 가져온 명찰에서 참석 순번을 읽으세요.<br>3조　발송 날짜와 시각을 계산하세요.<br><br>첫 안내를 한 분이 읽은 뒤 아래에 입력하세요. ④는 아직 열지 마세요.</p>'+
  '<form onsubmit="fix();return false"><label>발송일 여섯 자리　/　연·월·일 두 자리씩<input id="day" type="text" inputmode="numeric" autocomplete="off" placeholder="YYMMDD" maxlength="6" pattern="[0-9]{6}" required style="width:100%;margin-top:6px;letter-spacing:.2em"></label><label><span>F에서 가져온 명찰의 참석 순번</span><input id="last" required inputmode="numeric" maxlength="2" style="display:block;width:100%"></label><label>다음 신년의 밤 첫 안내<select id="action" required><option value="">문안을 골라 주세요</option><option value="name">성함과 도착 시각을 적어 주세요. 옥상 문은 열지 않습니다.</option><option value="year">연도부터 적어 주세요. 옥상 문은 열지 않습니다.</option><option value="copy">작년 명단에서 이름을 찾아 주세요. 불참자는 지워 주세요.</option></select></label><div id="msg" role="status"></div><button class="strong full">게임 속 예약 문안 교체</button></form>')
 }
 function fix(){
  if($('day').value!=='280101')return msg('등록일 밤 11시 59분에서 2분 뒤입니다. 연도까지 바뀌었나요?');
  if($('last').value!=='27')return msg('F에서 가져온 명찰의 두 숫자를 확인하세요.');
  if($('action').value!=='year')return msg('성함을 다시 묻거나 예전 명단을 읽으면 같은 기록이 반복됩니다.');
- put(intro('2028. 01. 01.　/　00시 01분','예약된 호명을 멈췄습니다.')+'<div class="paper"><b>교체한 첫 문장</b><div class="letter">연도부터 적어 주세요.<br>옥상 문은 열지 않습니다.</div><div class="line"></div>07번 회신　/　수신 대기 중</div><p>세 번째 새벽이 열렸습니다. 진행자에게 “회신이 왔습니다”라고 말씀해 주세요. ④ 봉투는 회신을 듣고 함께 엽니다.</p><small>게임 속 기록이며 실제 발송 내역은 없습니다.</small>')
+ put(intro('2028. 01. 01.　/　00시 01분','예약된 호명을 멈췄습니다.')+'<div class="paper"><b>교체한 첫 문장</b><div class="letter">연도부터 적어 주세요.<br>옥상 문은 열지 않습니다.</div><div class="line"></div>07번 회신　/　수신 대기 중</div><p>세 번째 새벽이 열렸습니다. 진행자에게 “회신이 왔습니다”라고 말씀해 주세요. 진행자가 녹음을 틀면 끝까지 들은 뒤 ④ 봉투에서 17쪽을 꺼내 함께 읽으세요.</p><small>게임 속 기록이며 실제 발송 내역은 없습니다.</small>')
 }
 const missions=[
  {name:"사라진 세 줄",path:"4층 카페테리아 → 본당 악기공간 쪽",letters:"AB",paper:18,
@@ -173,20 +174,26 @@ function saveStep(n){
 }
 function choose(){
  team=-1;heard=0;
- put(intro('01　/　현장 조사','몇 조인가요?','조마다 한 대로 진행하세요. 각 조가 두 자리와 근거를 찾아 3층 중앙에서 합칩니다.')+
- missions.map((m,i)=>{let n=progress(i);return `<button class="case" onclick="start(${i})"><span class="badge">${i+1}조</span><span><b>${m.name}</b><small>${m.path}</small><em>${m.letters[0]} → ${m.letters[1]}　·　${n===m.steps.length?'복귀 안내':n?'이어서 진행':'시작하기'}</em></span><strong>›</strong></button>`}).join('')+
- '<p class="small">조장에게 받은 종이와 펜을 챙기세요. 표시된 자료만 보고 문은 열지 마세요. 실명은 휴대전화에 입력하지 않습니다.</p><details><summary>2조가 이미 방송실 쪽에 도착했나요?</summary><button class="full" onclick="team=1;go(progress(1)>=2?2:1)">C 휴식 기록 확인 후 방송 열기</button></details>')
+ put(intro('01　/　현장 조사','받은 종이와 조를 맞춰 주세요','조마다 조사 메모 한 장, 펜 한 자루, 휴대전화 한 대를 준비하세요. 한 분은 화면을 읽고, 다른 분은 메모에 숫자와 근거를 적어 주세요.')+
+ missions.map((m,i)=>{let n=progress(i);return `<button class="case" onclick="start(${i})"><span class="badge">${i+1}조</span><span><b>조사 메모 ${m.paper}쪽</b><small>${m.path}</small><em>${m.letters[0]} → ${m.letters[1]}　·　${n===m.steps.length?'복귀 안내':n?'이어서 진행':'시작하기'}</em></span><strong>›</strong></button>`}).join('')+
+ '<p class="small">종이 아래쪽의 쪽수를 확인하세요. 조사 메모가 없으면 진행자에게 받으세요. 현장 단서는 제자리에 두고, 문은 열지 마세요. 실명은 입력하지 않습니다.</p><details><summary>2조가 이미 방송실 쪽에 도착했나요?</summary><button class="full" onclick="team=1;go(progress(1)>=2?2:1)">C 휴식 기록 확인 후 방송 열기</button></details>')
 }
 function start(i){team=i;go(progress(i))}
 function nav(){
  let m=missions[team];return `<div class="row"><button class="simple" onclick="choose()">‹ 조 선택</button><span class="small">${team+1}조　/　조사 메모 ${m.paper}쪽</span></div><div class="rail">${m.steps.map((s,j)=>'<i class="'+(j<=step?'lit':'')+'"></i>').join('')}</div>`
 }
+const findHere=[
+ ['6쪽 촬영 기록과 촬영표 조각 6장, 인화 문의 쪽지를 찾으세요.','13쪽 옥상 사진과 14쪽 글자판·가림판, B 사진 봉투를 찾으세요.'],
+ ['8쪽 약도와 벽의 C 표지를 찾으세요. 탁자 위 E·F는 다른 조 자료예요.','문 바깥 C 휴식 기록을 읽으세요. 이곳에서는 인원수만 C 칸에 적습니다.','탁자 위 D 방송실 기록 확인 표지를 보세요. 네 자리 시각은 녹음을 여는 데만 씁니다.'],
+ ['11쪽 접수 기록과 쪽지 4장을 찾으세요. 그중 가·나·다 세 장으로 순서를 맞춥니다.','11쪽 표를 채우세요. 메모의 E 칸에는 귀가를 문의한 순서 한 자리만 적으세요.','15쪽 예약표와 그 밑에 접힌 명찰을 찾으세요. 벽의 표지는 그대로 두세요.']
+];
+function gear(k,t){return '<div class="gear"><b>'+k+'</b>'+t+'</div>'}
 function go(n){
  heard=0;step=n;let m=missions[team],s=m.steps[n];
  if(!s)return finishTeam();
  if(s[0]==='D'&&n===3)return listen();
  const [key,place,title,lines,q,ans,hint]=s,txt=ans.length===7;
- put(nav()+intro(key+'　 /　'+place,title)+
+ put(nav()+intro(key+'　 /　'+place,title)+gear('현장에서 찾을 것　·　'+key,findHere[team][n])+
  '<ol class="tasks">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ol>'+
  `<form onsubmit="verifyStep(event)" autocomplete="off"><label for="ans">${q}</label><input id="ans" class="entry" inputmode="${txt?'text':'numeric'}" maxlength="24" placeholder="${txt?'장소 이름':ans.length===8?'두 자리씩 총 8자리':ans.length===4?'시·분 4자리':'숫자 한 자리'}" required><div id="msg" role="status"></div><button class="strong full">답 확인하기</button></form><details><summary>힌트 보기</summary><p>${hint}</p></details>`+previous())
 }
@@ -200,12 +207,13 @@ function passed(){
  let m=missions[team],s=m.steps[step],n=step+1,b=m.steps[n],done=!b||s[0]!==b[0];
  saveStep(Math.max(progress(team),n))
  put(nav()+intro(s[0]+'　/　대조 완료',done?'한 자리를 찾았습니다.':'기록이 맞습니다.')+
- '<div class="paper"><div class="letter">'+s[0]+'　'+(s[5]||'2')+'</div><div class="line"></div><p>'+(done?m.report[s[0]===m.letters[0]?0:1]:s[0]==='C'?'4층 본당으로 이동해 문 바깥의 휴식 기록을 읽으세요.':'이 순서를 표에 적고 다음 단계로 넘어가세요.')+'</p></div><button class="strong full" onclick="go(step+1)">'+(b?'다음　·　'+b[1]:'복귀 안내 보기')+'</button>'+previous())
+ (done?gear('조사 메모 '+m.paper+'쪽에 기록',s[0]+' 칸에 숫자 '+s[5]+' 하나를 적고 아래 내용도 메모하세요.') : gear('중간 확인',s[0]==='D'?'이제 두 녹음을 들으세요. D 칸은 아직 비워 두세요.':s[0]+' 칸은 다음 문제를 푼 뒤 채워 주세요.'))+
+ '<div class="paper"><div class="letter">'+s[0]+'　'+(s[5]||'2')+'</div><div class="line"></div><p>'+(done?m.report[s[0]===m.letters[0]?0:1]:s[0]==='D'?'아래 버튼을 누르면 이 휴대전화에서 방송 기록이 열립니다.':s[0]==='C'?'4층 본당으로 이동해 문 바깥의 휴식 기록을 읽으세요.':'이 순서를 표에 적고 다음 단계로 넘어가세요.')+'</p></div><button class="strong full" onclick="go(step+1)">'+(b?(done?'다음　·　'+b[1]:s[0]==='D'?'녹음 두 개 듣기':s[0]==='C'?'4층으로 이동하기':'이 자리에서 계속하기'):'복귀 안내 보기')+'</button>'+previous())
 }
 function finishTeam(){
- let m=missions[team];put(nav()+intro('조사 완료　/　'+(team+1)+'조','3층 중앙 테이블로 복귀하세요.','공동 정리표 5쪽에 우리 조의 두 자리와 근거를 적고 다른 조를 기다려 주세요.')+
+ let m=missions[team];put(nav()+intro('조사 완료　/　'+(team+1)+'조','3층 중앙 테이블로 복귀하세요.','도착하면 중앙에 놓인 5쪽 공동 정리표에 우리 조의 두 자리와 근거만 옮겨 적으세요.')+gear('가져갈 것',m.paper+'쪽 조사 메모와 펜'+(team===2?' + F에서 펼친 명찰':'')+'<br>나머지 자료는 제자리에 두세요.')+
  '<div class="paper">'+m.report.map((r,k)=>'<div class="letter">'+m.letters[k]+'　'+(m.steps.filter(s=>s[0]===m.letters[k]).pop()[5]||'2')+'</div><p>'+r+'</p>').join('<div class="line"></div>')+'</div>'+
- '<p>세 조가 모여 봉투 ②의 보고서를 읽은 뒤, 진행자 안내에 따라 한 대로 일출 그림을 스캔하세요.</p>'+previous()+
+ '<p>먼저 도착해도 봉투는 열지 마세요. 세 조가 모이고 진행자가 안내하면 ② 보고서를 읽은 뒤, 전체에서 한 대만 일출 그림을 스캔하세요.</p>'+previous()+
  '<details><summary>이 조의 진행 기록 지우기</summary><button class="full" onclick="saveStep(0);go(0)">이 조만 처음부터 다시 시작</button></details>')
 }
 
